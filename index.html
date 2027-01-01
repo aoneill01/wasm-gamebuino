@@ -1,157 +1,817 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=808, user-scalable=no">
-  <meta name="Description" content="Gamebuino emulator">
-  <title>Gamebuino Emulator</title>
-  <style>
-    body {
-      margin: 10px;
-      padding: 0;
-      background-color: #5391d8;
-      color: #012141;
-      font-size: 20px;
-      font-family: 'Open Sans', sans-serif;
-    }
-
-    a {
-      color: #012141;
-      text-decoration: none;
-    }
-
-    a:hover {
-      color: #004385;
-      text-decoration: none;
-    }
-
-    #info {
-      display: flex;
-    }
-
-    #info>div {
-      margin-right: 24px;
-    }
-
-    ul {
-      margin-top: 4px;
-    }
-  </style>
-</head>
-
-<body>
-  <gamebuino-emulator src="https://raw.githubusercontent.com/Rodot/Games-META/master/binaries/METAtris/METAtris.bin">
-  </gamebuino-emulator>
-  <div id="foo"></div>
-  <div id="info">
-    <div>
-      <b>Controls</b>
-      <table>
-        <thead>
-          <tr>
-            <th>Key</th>
-            <th>Button</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>w</td>
-            <td>Up</td>
-          </tr>
-          <tr>
-            <td>a</td>
-            <td>Left</td>
-          </tr>
-          <tr>
-            <td>s</td>
-            <td>Down</td>
-          </tr>
-          <tr>
-            <td>d</td>
-            <td>Right</td>
-          </tr>
-          <tr>
-            <td>j</td>
-            <td>A</td>
-          </tr>
-          <tr>
-            <td>k</td>
-            <td>B</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <div><b>Other games</b>
-      <ul>
-        <li><a class="game-link" href="#"
-            data-binary-url="https://raw.githubusercontent.com/Rodot/Games-META/master/binaries/CatsAndCoinsDemo/CatsAndCoinsDemo.bin">Cats
-            and Coins</a></li>
-        <li><a class="game-link" href="#"
-            data-binary-url="https://raw.githubusercontent.com/Rodot/Games-META/master/binaries/DefendPluto/DefendPluto.bin">Defend
-            Pluto</a></li>
-        <li><a class="game-link" href="#"
-            data-binary-url="https://raw.githubusercontent.com/aoneill01/meta-dn2/feature/no-sd/binaries/DnGame/DNGAME.BIN">dn</a>
-        </li>
-        <li><a class="game-link" href="#"
-            data-binary-url="https://raw.githubusercontent.com/Rodot/Games-META/master/binaries/METAtris/METAtris.bin">METAtris</a>
-        </li>
-        <li><a class="game-link" href="#"
-            data-binary-url="https://raw.githubusercontent.com/Rodot/Games-META/master/binaries/PongMETA/PongMETA.bin">Pong
-            META</a></li>
-        <li><a class="game-link" href="#"
-            data-binary-url="https://raw.githubusercontent.com/aoneill01/meta-solitaire/master/binaries/Solitaire/SOLITAIRE.BIN">Solitaire</a>
-        </li>
-        <li><a class="game-link" href="#"
-            data-binary-url="https://raw.githubusercontent.com/Rodot/Games-META/master/binaries/SuperCrateMETA/SuperCrateMETA.bin">Super
-            Crate META</a></li>
-        <li><a class="game-link" href="#"
-            data-binary-url="https://raw.githubusercontent.com/Rodot/Games-META/master/binaries/UFO-Race/UFO-Race.bin">UFO
-            Race</a></li>
-        <li><a class="game-link" href="#"
-            data-binary-url="https://raw.githubusercontent.com/Rodot/Games-META/master/binaries/picomon/picomon.bin">Picomon</a>
-        </li>
-        <li><a class="game-link" href="#"
-            data-binary-url="https://raw.githubusercontent.com/Rodot/Games-META/master/binaries/reuben3/reuben3.bin">Reuben
-            3</a></li>
-      </ul>
-    </div>
-    <div><b><label for="file-upload">Upload game</label></b><br /><input type="file" id="file-upload" /></div>
-    <div><b>Style</b>
-      <ul>
-        <li><a class="style-link" href="#" data-background="1">Console 1</a></li>
-        <li><a class="style-link" href="#" data-background="2">Console 2</a></li>
-        <li><a class="style-link" href="#" data-background="none">None</a></li>
-      </ul>
-    </div>
-  </div>
-  <script src="./index.js" type="module"></script>
-  <script>
-    document.getElementById("file-upload").onchange = function () {
-      if (this.files.length == 1) {
-        var f = this.files[0];
-        var reader = new FileReader();
-        reader.onload = function (e) {
-          document.querySelector("gamebuino-emulator").start(e.target.result);
-        };
-        reader.readAsArrayBuffer(f);
-        this.value = "";
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Play Gamebuino META games in your browser" />
+    <meta name="theme-color" content="#1d1a17" />
+    <title>Gamebuino Emulator</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --page: #1d1a17;
+        --raised: #2c2722;
+        --line: #4b4239;
+        --text: #f8ecdb;
+        --muted: #b9a993;
+        --accent: #ffa61f;
       }
-    };
 
-    document.querySelectorAll("a.game-link").forEach(link => {
-      link.addEventListener("click", (ev) => {
-        ev.preventDefault();
-        document.querySelector("gamebuino-emulator").src = link.dataset.binaryUrl;
-      });
-    })
+      * {
+        box-sizing: border-box;
+      }
 
-    document.querySelectorAll("a.style-link").forEach(link => {
-      link.addEventListener("click", (ev) => {
-        ev.preventDefault();
-        document.querySelector("gamebuino-emulator").background = link.dataset.background;
+      [hidden] {
+        display: none !important;
+      }
+
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--text);
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+
+      main,
+      header {
+        width: 100%;
+        max-width: 1230px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-top: 16px;
+        padding-bottom: 16px;
+      }
+
+      h1,
+      h2 {
+        margin: 0;
+        font-size: 20px;
+        line-height: 1.3;
+      }
+
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+
+      :focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0 14px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--raised);
+        white-space: nowrap;
+      }
+
+      .button:hover {
+        border-color: var(--muted);
+      }
+
+      .button[aria-pressed="true"] {
+        border-color: var(--accent);
+      }
+
+      .button svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .primary {
+        border-color: var(--accent);
+        background: var(--accent);
+        color: #1d1a17;
+        font-weight: 600;
+      }
+
+      /* Console. The widths are whole multiples of the artwork so its pixels stay even. */
+      #stage {
+        position: relative;
+        width: 788px;
+        max-width: 100%;
+        margin: 0 auto;
+      }
+
+      #stage gamebuino-emulator {
+        display: block;
+        width: 100%;
+        aspect-ratio: 788 / 428;
+      }
+
+      @media (min-width: 1240px) and (min-height: 900px) {
+        #stage {
+          width: 1182px;
+        }
+      }
+
+      @media (max-height: 560px) {
+        #stage {
+          width: min(788px, (100vh - 90px) * 1.84);
+        }
+      }
+
+      #stage.immersive {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        width: 100%;
+        max-width: none;
+        background: #000;
+      }
+
+      #overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+      }
+
+      #overlay > * {
+        pointer-events: auto;
+        box-shadow: 0 0 0 4px #1d1a17;
+      }
+
+      #loading {
+        max-width: 38%;
+        padding: 8px 14px;
+        border-radius: 6px;
+        background: var(--raised);
+        text-align: center;
+      }
+
+      #exit-fullscreen {
+        position: absolute;
+        top: max(8px, env(safe-area-inset-top));
+        right: max(8px, env(safe-area-inset-right));
+        opacity: 0.5;
+      }
+
+      #exit-fullscreen:hover,
+      #exit-fullscreen:focus-visible {
+        opacity: 1;
+      }
+
+      /* Toolbar */
+      #toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        max-width: 788px;
+        margin: 16px auto 0;
+      }
+
+      #now-playing {
+        flex: 1 1 140px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        line-height: 1.3;
+      }
+
+      #now-playing strong {
+        display: block;
+        font-size: 18px;
+      }
+
+      #now-playing span,
+      .author {
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      #volume {
+        width: 88px;
+        height: 44px;
+        accent-color: var(--accent);
+      }
+
+      #message {
+        max-width: 788px;
+        margin: 12px auto 0;
+        padding: 10px 14px;
+        border: 1px solid #e0705a;
+        border-radius: 6px;
+        background: #43231d;
+      }
+
+      #controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 24px;
+        max-width: 788px;
+        margin: 12px auto 0;
+        padding: 0;
+        list-style: none;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      kbd {
+        display: inline-block;
+        min-width: 24px;
+        padding: 0 6px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--raised);
+        color: var(--text);
+        font:
+          600 13px/22px system-ui,
+          sans-serif;
+        text-align: center;
+      }
+
+      /* Library */
+      section {
+        margin: 32px 0;
+      }
+
+      .games {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 20px 16px;
+        margin: 12px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .games li {
+        position: relative;
+        min-width: 0;
+      }
+
+      .game {
+        display: block;
+        width: 100%;
+        padding: 0;
+        border: 0;
+        border-radius: 6px;
+        background: none;
+        text-align: left;
+        line-height: 1.35;
+      }
+
+      .cover {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        aspect-ratio: 160 / 128;
+        margin-bottom: 8px;
+        border-radius: 6px;
+        background: var(--raised);
+        box-shadow: 0 0 0 1px var(--line);
+        color: var(--muted);
+        font-size: 40px;
+        font-weight: 700;
+        object-fit: cover;
+        image-rendering: pixelated;
+      }
+
+      .game:hover .cover {
+        box-shadow: 0 0 0 2px var(--muted);
+      }
+
+      .game[aria-current="true"] .cover {
+        box-shadow: 0 0 0 3px var(--accent);
+      }
+
+      .title {
+        display: block;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+
+      .remove {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        padding: 0;
+      }
+
+      #drop {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 4px dashed var(--accent);
+        background: rgb(29 26 23 / 0.9);
+        font-size: 24px;
+        font-weight: 600;
+        pointer-events: none;
+      }
+
+      @media (max-width: 720px) {
+        header,
+        main {
+          padding-left: 12px;
+          padding-right: 12px;
+        }
+
+        #now-playing {
+          flex-basis: 100%;
+        }
+
+        #toolbar .button span {
+          display: none;
+        }
+
+        /* Phones have their own volume buttons */
+        #volume {
+          display: none;
+        }
+
+        .games {
+          grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <h1>Gamebuino Emulator</h1>
+      <button class="button primary" id="open" type="button">Open .bin...</button>
+      <input type="file" id="file-upload" accept=".bin,application/octet-stream" hidden />
+    </header>
+
+    <main>
+      <div id="stage">
+        <gamebuino-emulator></gamebuino-emulator>
+        <div id="overlay">
+          <div id="loading" role="status" hidden></div>
+          <button class="button primary" id="resume" type="button" hidden>Paused: resume</button>
+        </div>
+        <button class="button" id="exit-fullscreen" type="button" aria-label="Exit full screen" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
+        </button>
+      </div>
+
+      <div id="toolbar">
+        <div id="now-playing"><strong></strong><span></span></div>
+        <button class="button" id="pause" type="button" aria-label="Pause" title="Pause (P)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg>
+        </button>
+        <button class="button" id="restart" type="button" aria-label="Restart game" title="Restart game">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4.5 10a8 8 0 1 1-.4 4" /></svg>
+        </button>
+        <button class="button" id="mute" type="button" aria-label="Mute" title="Mute (M)">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9v6h4l5 4V5L8 9z" />
+            <path id="mute-icon" />
+          </svg>
+        </button>
+        <input type="range" id="volume" min="0" max="100" aria-label="Volume" />
+        <button class="button" id="show-controls" type="button" aria-label="Controls" aria-controls="controls">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 6h18v12H3zM7 10h.01M12 10h.01M17 10h.01M8 14h8" />
+          </svg>
+          <span>Controls</span>
+        </button>
+        <button class="button" id="fullscreen" type="button" aria-label="Full screen" title="Full screen (F)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg>
+          <span>Full screen</span>
+        </button>
+      </div>
+
+      <div id="message" role="alert" hidden></div>
+
+      <ul id="controls" hidden>
+        <li><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or arrow keys: move</li>
+        <li><kbd>J</kbd> A</li>
+        <li><kbd>K</kbd> B</li>
+        <li><kbd>U</kbd> Menu</li>
+        <li><kbd>I</kbd> Home</li>
+        <li><kbd>P</kbd> Pause</li>
+        <li><kbd>M</kbd> Mute</li>
+        <li><kbd>F</kbd> Full screen</li>
+        <li>You can also use a gamepad, or press the buttons on the console.</li>
+      </ul>
+
+      <section id="your-games" aria-labelledby="your-games-title" hidden>
+        <h2 id="your-games-title">Your games</h2>
+        <ul class="games"></ul>
+      </section>
+
+      <section id="library" aria-labelledby="library-title">
+        <h2 id="library-title">Games</h2>
+        <ul class="games"></ul>
+      </section>
+    </main>
+
+    <div id="drop" hidden>Drop a .bin file to play it</div>
+
+    <script type="module">
+      import "./index.js";
+
+      const gamesMeta = "https://raw.githubusercontent.com/Rodot/Games-META/master/binaries";
+      const aoneill = "https://raw.githubusercontent.com/aoneill01";
+
+      const library = [
+        { id: "metatris", title: "METAtris", author: "Riksu9000", url: `${gamesMeta}/METAtris/METAtris.bin` },
+        {
+          id: "cats-and-coins",
+          title: "Cats and Coins",
+          author: "SiegfriedCroes",
+          url: `${gamesMeta}/CatsAndCoinsDemo/CatsAndCoinsDemo.bin`,
+        },
+        { id: "defend-pluto", title: "Defend Pluto", author: "alxm", url: `${gamesMeta}/DefendPluto/DefendPluto.bin` },
+        {
+          id: "dn",
+          title: "dn",
+          author: "aoneill",
+          url: `${aoneill}/meta-dn2/feature/no-sd/binaries/DnGame/DNGAME.BIN`,
+        },
+        { id: "picomon", title: "Picomon", author: "deeph", url: `${gamesMeta}/picomon/picomon.bin` },
+        { id: "pong-meta", title: "Pong META", author: "Aurélien Rodot", url: `${gamesMeta}/PongMETA/PongMETA.bin` },
+        { id: "reuben-3", title: "Reuben 3", author: "Sorunome", url: `${gamesMeta}/reuben3/reuben3.bin` },
+        {
+          id: "solitaire",
+          title: "Solitaire",
+          author: "aoneill",
+          url: `${aoneill}/meta-solitaire/master/binaries/Solitaire/SOLITAIRE.BIN`,
+        },
+        {
+          id: "super-crate-meta",
+          title: "Super Crate META",
+          author: "Aurélien Rodot",
+          url: `${gamesMeta}/SuperCrateMETA/SuperCrateMETA.bin`,
+        },
+        { id: "ufo-race", title: "UFO Race", author: "Aurélien Rodot", url: `${gamesMeta}/UFO-Race/UFO-Race.bin` },
+      ].map((game) => ({ ...game, cover: `./covers/${game.id}.png` }));
+
+      const $ = (id) => document.getElementById(id);
+      const emulator = document.querySelector("gamebuino-emulator");
+      const stage = $("stage");
+      const touch = matchMedia("(pointer: coarse)").matches;
+
+      // Settings, which are only a convenience: storage may be blocked
+      const settings = { volume: 100, muted: false, controls: !touch };
+      try {
+        Object.assign(settings, JSON.parse(localStorage.getItem("gamebuino-settings")));
+      } catch {}
+
+      function saveSettings() {
+        try {
+          localStorage.setItem("gamebuino-settings", JSON.stringify(settings));
+        } catch {}
+      }
+
+      // Uploaded games, kept in IndexedDB as { id, title, data, cover }
+      let database;
+      function openDatabase() {
+        database ??= new Promise((resolve, reject) => {
+          const request = indexedDB.open("gamebuino", 1);
+          request.onupgradeneeded = () => request.result.createObjectStore("games", { keyPath: "id" });
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+        return database;
+      }
+
+      async function store(mode, action) {
+        const db = await openDatabase();
+        return new Promise((resolve, reject) => {
+          const transaction = db.transaction("games", mode);
+          const request = action(transaction.objectStore("games"));
+          transaction.oncomplete = () => resolve(request.result);
+          transaction.onerror = transaction.onabort = () => reject(transaction.error);
+        });
+      }
+
+      let uploads = [];
+      let current; // The game that is running
+      let pending; // The game that is loading
+
+      function createCard(game) {
+        const item = document.createElement("li");
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "game";
+        button.dataset.id = game.id;
+
+        const placeholder = document.createElement("span");
+        placeholder.className = "cover";
+        placeholder.textContent = game.title.charAt(0).toUpperCase();
+        placeholder.setAttribute("aria-hidden", "true");
+        if (game.cover) {
+          const cover = document.createElement("img");
+          cover.className = "cover";
+          cover.alt = "";
+          cover.onerror = () => cover.replaceWith(placeholder);
+          cover.src = game.cover;
+          button.append(cover);
+        } else {
+          button.append(placeholder);
+        }
+
+        const title = document.createElement("span");
+        title.className = "title";
+        title.textContent = game.title;
+        button.append(title);
+
+        if (game.author) {
+          const author = document.createElement("span");
+          author.className = "author";
+          author.textContent = `by ${game.author}`;
+          button.append(author);
+        }
+
+        button.addEventListener("click", () => {
+          play(game);
+          stage.scrollIntoView({ block: "nearest" });
+        });
+        item.append(button);
+
+        if (game.data) {
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "button remove";
+          remove.setAttribute("aria-label", `Remove ${game.title}`);
+          remove.title = "Remove";
+          remove.textContent = "✕";
+          remove.addEventListener("click", () => removeUpload(game));
+          item.append(remove);
+        }
+        return item;
+      }
+
+      function renderUploads() {
+        $("your-games").hidden = uploads.length === 0;
+        $("your-games")
+          .querySelector("ul")
+          .replaceChildren(...uploads.map(createCard));
+        markCurrent();
+      }
+
+      function markCurrent() {
+        document.querySelectorAll(".game").forEach((button) => {
+          button.setAttribute("aria-current", String(button.dataset.id === current?.id));
+        });
+      }
+
+      function showMessage(text) {
+        $("message").textContent = text;
+        $("message").hidden = !text;
+      }
+
+      async function play(game) {
+        pending = game;
+        showMessage("");
+        $("loading").textContent = `Loading ${game.title}…`;
+
+        let started;
+        if (game.data) {
+          started = await emulator.start(game.data);
+        } else {
+          emulator.src = game.url;
+        }
+        return started;
+      }
+
+      async function openFile(file) {
+        const game = {
+          id: `upload:${file.name}`,
+          title: file.name.replace(/\.bin$/i, ""),
+          data: await file.arrayBuffer(),
+        };
+        if (!(await play(game))) return;
+
+        uploads = [game, ...uploads.filter((upload) => upload.id !== game.id)];
+        renderUploads();
+        try {
+          await store("readwrite", (games) => games.put(game));
+        } catch (error) {
+          console.error("Unable to save game", error);
+          showMessage(`${game.title} can be played now, but your browser couldn't save it for next time.`);
+          return;
+        }
+
+        // Use a picture from a little way into the game as its cover
+        setTimeout(async () => {
+          if (current !== game || !uploads.includes(game)) return;
+          game.cover = emulator.screenshot();
+          renderUploads();
+          await store("readwrite", (games) => games.put(game)).catch(console.error);
+        }, 6000);
+      }
+
+      async function removeUpload(game) {
+        if (!confirm(`Remove ${game.title} from this browser?`)) return;
+        try {
+          await store("readwrite", (games) => games.delete(game.id));
+        } catch (error) {
+          console.error("Unable to remove game", error);
+          showMessage(`${game.title} couldn't be removed.`);
+          return;
+        }
+        uploads = uploads.filter((upload) => upload !== game);
+        renderUploads();
+      }
+
+      // Emulator state
+      function updatePaused() {
+        const label = emulator.paused ? "Resume" : "Pause";
+        $("resume").hidden = !emulator.paused || !$("loading").hidden;
+        $("pause").setAttribute("aria-label", label);
+        $("pause").title = `${label} (P)`;
+        $("pause")
+          .querySelector("path")
+          .setAttribute("d", emulator.paused ? "M7 4l13 8-13 8z" : "M8 5v14M16 5v14");
+      }
+
+      function finishLoading() {
+        pending = undefined;
+        $("loading").hidden = true;
+        updatePaused();
+      }
+
+      emulator.addEventListener("gamebuino-loading", () => {
+        $("loading").hidden = false;
+        updatePaused();
       });
-    })
-  </script>
-</body>
+      emulator.addEventListener("gamebuino-loaded", () => {
+        // A restart has nothing pending, or cancels what was
+        if (pending && !restarting) current = pending;
+        $("now-playing").querySelector("strong").textContent = current.title;
+        $("now-playing").querySelector("span").textContent = current.author ? `by ${current.author}` : "";
+        showMessage("");
+        markCurrent();
+        finishLoading();
+      });
+      emulator.addEventListener("gamebuino-error", (event) => {
+        const title = pending?.title;
+        showMessage(title ? `Couldn't open ${title}. ${event.detail.message}` : event.detail.message);
+        finishLoading();
+      });
+      emulator.addEventListener("gamebuino-pause", updatePaused);
+      emulator.addEventListener("gamebuino-resume", updatePaused);
+
+      // Toolbar
+      let restarting = false;
+      $("restart").addEventListener("click", () => {
+        restarting = true;
+        emulator.restart();
+        restarting = false;
+      });
+
+      const togglePause = () => (emulator.paused ? emulator.resume() : emulator.pause());
+      $("pause").addEventListener("click", togglePause);
+      $("resume").addEventListener("click", togglePause);
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) emulator.pause();
+      });
+
+      function updateSound() {
+        const silent = settings.muted || settings.volume === 0;
+        emulator.volume = settings.volume / 100;
+        emulator.muted = settings.muted;
+        $("volume").value = settings.volume;
+        $("mute").setAttribute("aria-label", silent ? "Unmute" : "Mute");
+        $("mute").title = `${silent ? "Unmute" : "Mute"} (M)`;
+        $("mute-icon").setAttribute(
+          "d",
+          silent ? "M17 9l5 6M22 9l-5 6" : "M17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11",
+        );
+        saveSettings();
+      }
+
+      function toggleMute() {
+        if (settings.volume === 0) {
+          settings.volume = 100;
+          settings.muted = false;
+        } else {
+          settings.muted = !settings.muted;
+        }
+        updateSound();
+      }
+      $("mute").addEventListener("click", toggleMute);
+      $("volume").addEventListener("input", () => {
+        settings.volume = Number($("volume").value);
+        settings.muted = false;
+        updateSound();
+      });
+      // Give the keyboard back to the game after dragging the slider
+      $("volume").addEventListener("pointerup", () => $("volume").blur());
+
+      function updateControls() {
+        $("controls").hidden = !settings.controls;
+        $("show-controls").setAttribute("aria-pressed", String(settings.controls));
+        emulator.toggleAttribute("labels", settings.controls);
+        saveSettings();
+      }
+      $("show-controls").addEventListener("click", () => {
+        settings.controls = !settings.controls;
+        updateControls();
+      });
+
+      // Full screen. Touch devices keep the console, since its buttons are the
+      // only controls. Where the browser has no full screen (iPhone), the game
+      // still fills the page.
+      function setImmersive(on) {
+        stage.classList.toggle("immersive", on);
+        emulator.toggleAttribute("fullscreen", on);
+        if (on && !touch) emulator.background = "none";
+        else emulator.removeAttribute("background");
+        $("exit-fullscreen").hidden = !on;
+        document.body.style.overflow = on ? "hidden" : "";
+      }
+
+      async function toggleFullscreen() {
+        if (stage.classList.contains("immersive")) {
+          if (document.fullscreenElement) await document.exitFullscreen();
+          setImmersive(false);
+          return;
+        }
+        setImmersive(true);
+        try {
+          await stage.requestFullscreen?.();
+        } catch (error) {
+          console.warn("Full screen is unavailable", error);
+        }
+      }
+      $("fullscreen").addEventListener("click", toggleFullscreen);
+      $("exit-fullscreen").addEventListener("click", toggleFullscreen);
+      document.addEventListener("fullscreenchange", () => {
+        if (!document.fullscreenElement) setImmersive(false);
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.ctrlKey || event.altKey || event.metaKey || event.repeat) return;
+        const key = event.key.toLowerCase();
+        if (key === "p") togglePause();
+        else if (key === "m") toggleMute();
+        else if (key === "f") toggleFullscreen();
+        else if (key === "escape" && stage.classList.contains("immersive")) toggleFullscreen();
+      });
+
+      // Opening files
+      $("open").addEventListener("click", () => $("file-upload").click());
+      $("file-upload").addEventListener("change", (event) => {
+        const [file] = event.target.files;
+        if (file) openFile(file);
+        event.target.value = "";
+      });
+
+      const hasFiles = (event) => event.dataTransfer?.types.includes("Files");
+      addEventListener("dragover", (event) => {
+        if (!hasFiles(event)) return;
+        event.preventDefault();
+        $("drop").hidden = false;
+      });
+      addEventListener("dragleave", (event) => {
+        if (!event.relatedTarget) $("drop").hidden = true;
+      });
+      addEventListener("drop", (event) => {
+        if (!hasFiles(event)) return;
+        event.preventDefault();
+        $("drop").hidden = true;
+        const [file] = event.dataTransfer.files;
+        if (file) openFile(file);
+      });
+
+      $("library")
+        .querySelector("ul")
+        .append(...library.map(createCard));
+      updateSound();
+      updateControls();
+      play(library[0]);
+
+      try {
+        // Anything uploaded while this was loading is already in the list
+        const saved = await store("readonly", (games) => games.getAll());
+        uploads = [...uploads, ...saved.filter((game) => !uploads.some((upload) => upload.id === game.id))];
+        renderUploads();
+      } catch (error) {
+        console.warn("Saved games are unavailable", error);
+      }
+    </script>
+  </body>
 </html>

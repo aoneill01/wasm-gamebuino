@@ -19,6 +19,29 @@ This is an emulator for the [Gamebuino Meta](https://gamebuino.com/). It is a po
 ></script>
 ```
 
+### Attributes
+
+| Attribute    | Description                                                              |
+| ------------ | ------------------------------------------------------------------------ |
+| `src`        | URL of the game's `.bin` file                                            |
+| `background` | Console style: `1` (default), `2`, or `none` for only the screen         |
+| `labels`     | Show the keyboard key for each button over the console                   |
+| `fullscreen` | Fill the browser window                                                  |
+
+### Properties and methods
+
+| Name                    | Description                                                                         |
+| ----------------------- | ----------------------------------------------------------------------------------- |
+| `start(buffer)`         | Load a game from an `ArrayBuffer`. Resolves to `true` if it started                 |
+| `pause()`, `resume()`   | Pause or resume the game; `paused` has the current state                            |
+| `restart()`             | Restart the current game                                                            |
+| `volume`, `muted`       | Volume from 0 to 1, and whether sound is off                                        |
+| `screenshot()`          | PNG data URL of the game's screen                                                   |
+
+### Events
+
+`gamebuino-loading`, `gamebuino-loaded`, `gamebuino-pause`, `gamebuino-resume`, and `gamebuino-error`, which has the reason in `event.detail.message`.
+
 ## Building
 
 ### Pre-requisisites
